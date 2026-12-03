@@ -6,7 +6,6 @@ import ch.mcserver.goliathPaperCore.module.player.options.PlayerOptions;
 import ch.mcserver.goliathPaperCore.module.player.settings.PlayerSettings;
 import ch.mcserver.goliathPaperCore.module.player.stats.PlayerStatistics;
 
-import java.math.long;
 import java.util.UUID;
 
 public class PlayerObject {

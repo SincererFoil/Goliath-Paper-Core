@@ -171,12 +171,13 @@ public class PluginRegister {
         this.historyCollection = this.mongoManager.getMongoCollection("history_events");
         this.historyRepository = new HistoryRepository(historyCollection);
         GoliathPaperCore.historyRepository = this.historyRepository;
-        historySnapshot = new HistorySnapshot(playerInventorySnapshotRepository);
 
 
         this.historyPlayerInventoryCollection = this.mongoManager.getMongoCollection("history_player_inventory_snapshot");
         this.playerInventorySnapshotRepository = new PlayerInventorySnapshotRepository(historyPlayerInventoryCollection);
         GoliathPaperCore.playerInventorySnapshotRepository = this.playerInventorySnapshotRepository;
+        historySnapshot = new HistorySnapshot(playerInventorySnapshotRepository);
+
 
         this.sectorRepository = new SectorRepository(mySQLManager);
         this.sectorRegistry = new SectorRegistry(sectorRepository, plugin.getRedisManager());
