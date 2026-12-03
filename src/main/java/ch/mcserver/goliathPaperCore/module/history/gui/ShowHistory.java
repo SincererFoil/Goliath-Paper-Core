@@ -2,7 +2,7 @@ package ch.mcserver.goliathPaperCore.module.history.gui;
 
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.common.database.mongodb.HistoryRepository;
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObject;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
 import ch.mcserver.goliathPaperCore.module.history.HistoryEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

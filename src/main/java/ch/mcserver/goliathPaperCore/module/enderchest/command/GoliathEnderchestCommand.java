@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore.module.enderchest.command;
 
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObject;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;

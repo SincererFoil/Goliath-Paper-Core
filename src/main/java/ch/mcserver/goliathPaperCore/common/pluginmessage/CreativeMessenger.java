@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore.common.pluginmessage;
 
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObject;
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObjectManager;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import com.google.common.io.ByteArrayDataInput;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;

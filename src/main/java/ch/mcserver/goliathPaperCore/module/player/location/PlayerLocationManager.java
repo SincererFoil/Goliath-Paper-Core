@@ -1,5 +1,6 @@
-package ch.mcserver.goliathPaperCore.common.database.mysql;
+package ch.mcserver.goliathPaperCore.module.player.location;
 
+import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerLocationRepository;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
