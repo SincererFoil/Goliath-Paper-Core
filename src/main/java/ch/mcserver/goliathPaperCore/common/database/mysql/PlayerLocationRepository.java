@@ -1,5 +1,7 @@
 package ch.mcserver.goliathPaperCore.common.database.mysql;
 
+import ch.mcserver.goliathPaperCore.module.player.location.PlayerLocationObject;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

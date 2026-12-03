@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore.module.nametag;
 
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObject;
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObjectManager;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;

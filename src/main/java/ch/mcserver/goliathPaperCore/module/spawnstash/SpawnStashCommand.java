@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore.module.spawnstash;
 
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObject;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
 import ch.mcserver.goliathPaperCore.common.service.CommandErrorService;
 import ch.mcserver.goliathPaperCore.module.spawnstash.type.Column;
 import ch.mcserver.goliathPaperCore.module.spawnstash.type.Line;

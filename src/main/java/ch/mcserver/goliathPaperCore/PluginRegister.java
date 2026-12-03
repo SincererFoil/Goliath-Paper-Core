@@ -1,5 +1,6 @@
 package ch.mcserver.goliathPaperCore;
 
+import ch.mcserver.goliathPaperCore.common.database.mongodb.ErrorLogRepository;
 import ch.mcserver.goliathPaperCore.common.service.TimerUtil;
 import ch.mcserver.goliathPaperCore.common.database.mongodb.ChatLogRepository;
 import ch.mcserver.goliathPaperCore.common.database.mongodb.HistoryRepository;
@@ -31,13 +32,17 @@ import ch.mcserver.goliathPaperCore.module.enderchest.PlayerEnderchestRepository
 import ch.mcserver.goliathPaperCore.module.enderchest.command.GoliathEnderchestCommand;
 import ch.mcserver.goliathPaperCore.module.enderchest.command.GoliathEnderchestViewListener;
 import ch.mcserver.goliathPaperCore.module.enderchest.command.ShowGoliathEnderchest;
+import ch.mcserver.goliathPaperCore.module.error.ErrorService;
 import ch.mcserver.goliathPaperCore.module.history.gui.HistoryGuiListener;
 import ch.mcserver.goliathPaperCore.module.history.gui.ShowHistory;
 import ch.mcserver.goliathPaperCore.module.history.gui.inventory.HistoryInventoryGuiListener;
 import ch.mcserver.goliathPaperCore.module.history.gui.specific.SpecificHistoryGuiListener;
+import ch.mcserver.goliathPaperCore.module.history.snapshot.HistorySnapshot;
 import ch.mcserver.goliathPaperCore.module.history.snapshot.PlayerInventorySnapshotRepository;
 import ch.mcserver.goliathPaperCore.module.inventory.InventoryListener;
 import ch.mcserver.goliathPaperCore.module.inventory.PlayerInventoryRepository;
+import ch.mcserver.goliathPaperCore.module.player.location.PlayerLocationManager;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import ch.mcserver.goliathPaperCore.module.randomteleport.RandomTeleportCommand;
 import ch.mcserver.goliathPaperCore.module.randomteleport.RandomTeleportGUIListener;
 import ch.mcserver.goliathPaperCore.module.randomteleport.RandomTeleportService;
@@ -53,9 +58,6 @@ import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.Objects;
-import java.util.Random;
-
 public class PluginRegister {
 
     private final GoliathPaperCore plugin;
@@ -64,6 +66,11 @@ public class PluginRegister {
 
     private MongoCollection<Document> enderchestCollection;
     private PlayerEnderchestRepository enderchestRepository;
+
+    private MongoCollection<Document> errorLogCollection;
+    private ErrorLogRepository errorLogRepository;
+    private ErrorService errorService;
+
 
     private EnderchestService enderchestService;
 
@@ -120,6 +127,8 @@ public class PluginRegister {
 
     private RandomTeleportService randomTeleportService;
 
+    private HistorySnapshot historySnapshot;
+
     public PluginRegister(GoliathPaperCore plugin, MongoDBManager mongoManager, MySQLManager mySQLManager) {
         this.plugin = plugin;
         this.mongoManager = mongoManager;
@@ -153,9 +162,16 @@ public class PluginRegister {
         this.enderchestRepository = new PlayerEnderchestRepository(enderchestCollection);
         this.enderchestService = new EnderchestService(enderchestRepository);
 
+        this.errorLogCollection = this.mongoManager.getMongoCollection("error_logs");
+        this.errorLogRepository = new ErrorLogRepository(errorLogCollection);
+        this.errorService = new ErrorService(errorLogRepository, plugin.getRedisManager());
+
+
+
         this.historyCollection = this.mongoManager.getMongoCollection("history_events");
         this.historyRepository = new HistoryRepository(historyCollection);
         GoliathPaperCore.historyRepository = this.historyRepository;
+        historySnapshot = new HistorySnapshot(playerInventorySnapshotRepository);
 
 
         this.historyPlayerInventoryCollection = this.mongoManager.getMongoCollection("history_player_inventory_snapshot");
@@ -287,7 +303,7 @@ public class PluginRegister {
                 .registerEvents(new HistoryGuiListener(), plugin);
 
         plugin.getServer().getPluginManager()
-                .registerEvents(new PlayerObjectManager(), plugin);
+                .registerEvents(new PlayerObjectManager(errorService, historySnapshot), plugin);
 
         plugin.getServer().getPluginManager()
                 .registerEvents(new SpecificHistoryGuiListener(), plugin);
@@ -352,7 +368,7 @@ public class PluginRegister {
         plugin.getServer().getMessenger().registerIncomingPluginChannel(
                 plugin,
                 "goliath:history",
-                new HistorySnapshotMessenger()
+                new HistorySnapshotMessenger(historySnapshot)
         );
 
         new LocationMessenger(plugin);
@@ -399,6 +415,7 @@ public class PluginRegister {
     public RedisHeartbeatService getRedisHeartbeatService() {
         return redisHeartbeatService;
     }
+
 
 
 }

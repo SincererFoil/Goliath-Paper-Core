@@ -1,4 +1,4 @@
-package ch.mcserver.goliathPaperCore.common.database.mysql;
+package ch.mcserver.goliathPaperCore.module.player.location;
 
 import java.sql.Timestamp;
 import java.util.UUID;

@@ -14,12 +14,14 @@ import java.util.logging.Level;
 
 public class HistorySnapshotMessenger implements PluginMessageListener {
 
+    private HistorySnapshot historySnapshot;
+
+    public HistorySnapshotMessenger(HistorySnapshot historySnapshot) {
+        this.historySnapshot = historySnapshot;
+    }
+
     @Override
-    public void onPluginMessageReceived(
-            @NotNull String channel,
-            @NotNull Player source,
-            @NotNull byte[] message
-    ) {
+    public void onPluginMessageReceived(@NotNull String channel, @NotNull Player source, @NotNull byte[] message) {
 
         if (!channel.equalsIgnoreCase("goliath:history")) {
             return;
@@ -42,7 +44,7 @@ public class HistorySnapshotMessenger implements PluginMessageListener {
         if (player == null) {
             return;
         }
-        HistorySnapshot.createSnapshot(uuid, historyUUID, type);
+        historySnapshot.createSnapshot(player, historyUUID, type);
         GoliathPaperCore.getInstance().getLogger().log(Level.FINE, "Snapshot is not finished yet!");
     }
 }

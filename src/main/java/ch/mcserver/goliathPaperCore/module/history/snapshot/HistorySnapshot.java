@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore.module.history.snapshot;
 
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
-import ch.mcserver.goliathPaperCore.common.database.mysql.PlayerObjectManager;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -12,23 +12,19 @@ import static ch.mcserver.goliathPaperCore.module.enderchest.PlayerEnderchestRep
 
 public class HistorySnapshot {
 
-    public static void createSnapshot(UUID playerUUID, UUID historyUUID, String type) {
+    private final PlayerInventorySnapshotRepository repository;
 
-        if (!PlayerObjectManager.hasPlayer(playerUUID)) {
-            GoliathPaperCore.getInstance().getLogger().warning("Player " + playerUUID.toString() + " does not exist!");
-            return;
-        }
+    public HistorySnapshot(PlayerInventorySnapshotRepository repository) {
+        this.repository = repository;
+    }
 
-        Player player = Bukkit.getPlayer(playerUUID);
-
-        if (player == null) {
-            return;
-        }
+    public void createSnapshot(Player player, UUID historyId, String type) {
+        UUID playerUuid = player.getUniqueId();
 
         String inventory = toBase64(player.getInventory().getContents());
         String armor = toBase64(player.getInventory().getArmorContents());
         String offhand = toBase64(new ItemStack[]{player.getInventory().getItemInOffHand()});
 
-        GoliathPaperCore.getPlayerInventorySnapshotRepository().createInventorySnapshot(playerUUID, historyUUID, inventory, armor, offhand);
+        repository.createInventorySnapshot(playerUuid, historyId, inventory, armor, offhand);
     }
 }
