@@ -18,8 +18,13 @@ commands:
   history:
     permission: goliath.staff.history
     description: Opens Player History for Staff
+  gmsp:
+    permission: goliath.staff.gmsp
+    description: Game mode Switch for Admin's
   rtp:
     description: Teleport's the player to a random location
+
+
 
 
 depend:

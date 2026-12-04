@@ -9,8 +9,6 @@ import ch.mcserver.goliathPaperCore.common.database.mysql.*;
 import ch.mcserver.goliathPaperCore.common.network.RedisHeartbeatService;
 import ch.mcserver.goliathPaperCore.common.network.ServerStatus;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.CommandUpdateMessenger;
-import ch.mcserver.goliathPaperCore.common.pluginmessage.CreativeMessenger;
-import ch.mcserver.goliathPaperCore.common.pluginmessage.GmspMessenger;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.GoliathTeleportMessenger;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.HistorySnapshotMessenger;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.LocationMessenger;
@@ -41,6 +39,8 @@ import ch.mcserver.goliathPaperCore.module.history.snapshot.HistorySnapshot;
 import ch.mcserver.goliathPaperCore.module.history.snapshot.PlayerInventorySnapshotRepository;
 import ch.mcserver.goliathPaperCore.module.inventory.InventoryListener;
 import ch.mcserver.goliathPaperCore.module.inventory.PlayerInventoryRepository;
+import ch.mcserver.goliathPaperCore.module.player.staff.GmspCommand;
+import ch.mcserver.goliathPaperCore.module.player.staff.SfModeSubscriber;
 import ch.mcserver.goliathPaperCore.module.player.location.PlayerLocationManager;
 import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import ch.mcserver.goliathPaperCore.module.randomteleport.RandomTeleportCommand;
@@ -93,6 +93,7 @@ public class PluginRegister {
     private ModGuardScanService modGuardScanService;
 
     private GoliathChat goliathChat;
+    private SfModeSubscriber sfModeSubscriber;
 
     private PlayerDataManager playerDataManager;
     private AnticheatRepository anticheatRepository;
@@ -118,6 +119,8 @@ public class PluginRegister {
     private FlagManager flagManager;
 
     private DeathManager deathManager;
+
+    private PlayerObjectManager playerObjectManager;
 
     private TimerUtil timerUtil;
 
@@ -193,7 +196,10 @@ public class PluginRegister {
                 timerUtil
         );
 
+        this.sfModeSubscriber = new SfModeSubscriber(plugin, plugin.getRedisManager(), playerObjectManager);
+
         this.randomTeleportService.startSubscriber();
+        this.sfModeSubscriber.start();
 
         this.sectorResolver = new SectorResolver(sectorRepository);
         this.sectorTransferService = new SectorTransferService(plugin.getRedisManager());
@@ -248,6 +254,8 @@ public class PluginRegister {
             this.sectorTransferListener = new SectorTransferListener(plugin, plugin.getRedisManager());
         }
 
+        playerObjectManager = new PlayerObjectManager(errorService, historySnapshot);
+
     }
 
     public void onDisable() {
@@ -265,6 +273,8 @@ public class PluginRegister {
 
         plugin.getCommand("rtp").setExecutor(new RandomTeleportCommand(randomTeleportService));
         plugin.getCommand("rtp").setTabCompleter(new RandomTeleportTabCompleter());
+
+        plugin.getCommand("gmsp").setExecutor(new GmspCommand(playerObjectManager, errorService));
     }
 
     private void registerListeners() {
@@ -356,12 +366,6 @@ public class PluginRegister {
 
         plugin.getServer().getMessenger().registerIncomingPluginChannel(
                 plugin,
-                "goliath:gmsp",
-                new GmspMessenger()
-        );
-
-        plugin.getServer().getMessenger().registerIncomingPluginChannel(
-                plugin,
                 "goliath:updatecommands",
                 new CommandUpdateMessenger()
         );
@@ -374,8 +378,6 @@ public class PluginRegister {
 
         new LocationMessenger(plugin);
 
-        CreativeMessenger creativeMessenger = new CreativeMessenger(plugin);
-        plugin.getServer().getPluginManager().registerEvents(creativeMessenger, plugin);
     }
 
     private void registerSchedulers() {
