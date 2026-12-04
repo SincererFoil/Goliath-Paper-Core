@@ -181,6 +181,9 @@ public class PluginRegister {
         GoliathPaperCore.playerInventorySnapshotRepository = this.playerInventorySnapshotRepository;
         historySnapshot = new HistorySnapshot(playerInventorySnapshotRepository);
 
+        playerObjectManager = new PlayerObjectManager(errorService, historySnapshot);
+
+
 
         this.sectorRepository = new SectorRepository(mySQLManager);
         this.sectorRegistry = new SectorRegistry(sectorRepository, plugin.getRedisManager());
@@ -254,11 +257,11 @@ public class PluginRegister {
             this.sectorTransferListener = new SectorTransferListener(plugin, plugin.getRedisManager());
         }
 
-        playerObjectManager = new PlayerObjectManager(errorService, historySnapshot);
 
     }
 
     public void onDisable() {
+        sfModeSubscriber.shutdown();
         anticheatStateService.shutdown();
     }
 
@@ -314,7 +317,7 @@ public class PluginRegister {
                 .registerEvents(new HistoryGuiListener(), plugin);
 
         plugin.getServer().getPluginManager()
-                .registerEvents(new PlayerObjectManager(errorService, historySnapshot), plugin);
+                .registerEvents(playerObjectManager, plugin);
 
         plugin.getServer().getPluginManager()
                 .registerEvents(new SpecificHistoryGuiListener(), plugin);
