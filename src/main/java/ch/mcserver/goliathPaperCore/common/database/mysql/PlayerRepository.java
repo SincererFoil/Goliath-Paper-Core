@@ -306,12 +306,12 @@ public class PlayerRepository {
 
     private void saveOptions(Connection connection, PlayerOptions options) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE player_options SET sfmode = ?, game_mode = ?, fly_speed = ? WHERE player_uuid = ?"
+                "UPDATE player_options SET game_mode = ?, fly_speed = ? WHERE player_uuid = ?"
         )) {
-            statement.setBoolean(1, options.isSfmode());
-            statement.setString(2, options.getGameMode().name());
-            statement.setFloat(3, options.getFlySpeed());
-            statement.setString(4, options.getPlayerUuid().toString());
+            statement.setString(1, options.getGameMode().name());
+            statement.setFloat(2, options.getFlySpeed());
+            statement.setString(3, options.getPlayerUuid().toString());
+
             statement.executeUpdate();
         }
     }
