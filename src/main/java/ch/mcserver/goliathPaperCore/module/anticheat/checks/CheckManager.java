@@ -38,12 +38,7 @@ public class CheckManager {
     }
 
     public void applyStates(List<CheckState> states) {
-        states.forEach(state -> {
-            checks.stream().filter(check -> check.getFlagType().name().equals(state.checkId()))
-                    .findFirst().ifPresent(check -> {
-                        check.applyState(state);
-                    });
-        });
+        states.forEach(state -> {checks.stream().filter(check -> check.getFlagType().name().equals(state.checkId())).findFirst().ifPresent(check -> {check.applyState(state);});});
     }
 
 }
