@@ -1,7 +1,14 @@
 package ch.mcserver.goliathPaperCore.module.anticheat.modguard;
 
+import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.common.database.redis.RedisManager;
+import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagData;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
+import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagType;
+import ch.mcserver.goliathPaperCore.module.anticheat.flag.autopunish.AutopunishData;
+import ch.mcserver.goliathPaperCore.module.anticheat.flag.autopunish.PunishReason;
+import ch.mcserver.goliathPaperCore.module.error.ErrorService;
+import ch.mcserver.goliathPaperCore.module.error.KickMessage;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTList;
@@ -13,12 +20,21 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockEntityData;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenSignEditor;
+import com.google.gson.Gson;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.PufferFish;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.params.SetParams;
 
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 
 public class ModGuardScanService {
 
@@ -36,6 +52,10 @@ public class ModGuardScanService {
 
     private final RedisManager redisManager;
 
+    private Gson gson = new Gson();
+
+    private ErrorService errorService;
+
     public String fallback = UUID.randomUUID().toString();
 
     public Map<UUID, Integer> currentBatch = new HashMap<>();
@@ -46,9 +66,10 @@ public class ModGuardScanService {
 
     private final Map<UUID, Vector3i> signPositions = new HashMap<>();
 
-    public ModGuardScanService(Plugin plugin, RedisManager redisManager) {
+    public ModGuardScanService(Plugin plugin, RedisManager redisManager, ErrorService errorService) {
         this.plugin = plugin;
         this.redisManager = redisManager;
+        this.errorService = errorService;
     }
 
     public void startScan(Player player) {
@@ -62,6 +83,10 @@ public class ModGuardScanService {
     }
 
     private void executeScan(Player player) {
+
+        if (player.hasPermission("goliath.modguard.bypass")) {
+            return;
+        }
 
         if (currentBatch.containsKey(player.getUniqueId())) {
             return;
@@ -135,13 +160,9 @@ public class ModGuardScanService {
     }
 
     private void executeBatch(Player player, List<String> keys) {
-        Vector3i position = new Vector3i(
-        player.getLocation().getBlockX(),
-        player.getLocation().getBlockY() - 3,
-        player.getLocation().getBlockZ()
-);
+        Vector3i position = new Vector3i(player.getLocation().getBlockX(), player.getLocation().getBlockY() - 3, player.getLocation().getBlockZ());
 
-signPositions.put(player.getUniqueId(), position);
+        signPositions.put(player.getUniqueId(), position);
 
         NBTCompound nbt = new NBTCompound();
         NBTCompound frontText = new NBTCompound();
@@ -182,9 +203,7 @@ signPositions.put(player.getUniqueId(), position);
 
         PacketEvents.getAPI().getPlayerManager().sendPacket(player, signPacket);
 
-        PacketEvents.getAPI().getPlayerManager().sendPacket(
-                player, new WrapperPlayServerCloseWindow(0)
-        );
+        PacketEvents.getAPI().getPlayerManager().sendPacket(player, new WrapperPlayServerCloseWindow(0));
 
     }
 
@@ -206,6 +225,11 @@ signPositions.put(player.getUniqueId(), position);
 
     public void handleSignResponse(Player player, Vector3i position, String[] lines) {
 
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(plugin, () -> handleSignResponse(player, position, lines.clone()));
+            return;
+        }
+
         if (!currentBatch.containsKey(player.getUniqueId())) {
             return;
         }
@@ -224,6 +248,13 @@ signPositions.put(player.getUniqueId(), position);
 
         timeout.cancel();
 
+        if (player.hasPermission("goliath.modguard.bypass")) {
+            currentBatch.remove(uuid);
+            playerBatches.remove(uuid);
+            removeFakeSign(player);
+            return;
+        }
+
         int newBatch = currentBatch.get(player.getUniqueId()) + 1;
 
         int index = currentBatch.get(player.getUniqueId());
@@ -237,8 +268,48 @@ signPositions.put(player.getUniqueId(), position);
 
             if (line != null && !line.isEmpty() && !line.equals(fallback)) {
 
+                currentBatch.remove(uuid);
+                playerBatches.remove(uuid);
+                removeFakeSign(player);
 
-                System.out.println("POSSIBLE MOD FLAGGED: " + modName);
+                try (Jedis jedis = redisManager.getConnection()) {
+                    String key = "goliath:modguard:rejoin-lock:" + player.getUniqueId() + ":" + languageKey;
+                    String result = jedis.set(key, "1", SetParams.setParams().nx().ex(5 * 60));
+
+                    if (result == null) {
+                        FlagData flagData = new FlagData(
+                                player.getUniqueId(),
+                                player.getName(),
+                                FlagType.DISALLOWED_MOD,
+                                2,
+                                "ModGuard detection" + " | mod=" + modName + " | languageKey=" + languageKey + " | response=" + line + " | repeatWithin=5m",
+                                GoliathPaperCore.serverName,
+                                System.currentTimeMillis()
+
+                        );
+
+                        AutopunishData data = new AutopunishData(flagData, PunishReason.CHEATING.getText(), UUID.randomUUID().toString().substring(0, 8));
+
+                        try {
+                            redisManager.publish("goliath:anticheat:autopunish", gson.toJson(data));
+                        } catch (Exception e) {
+                            errorService.generateErrorLog(player.getUniqueId(), player.getName(), "Failed to send Autopunish message to Redis", e.toString(), true);
+                        }
+                    } else {
+                        Component reason = Component.text("You are using a cheat mod that is not allowed on EmanuelSMP (" + modName + "!), if you join with this again you will be banned!", NamedTextColor.RED);
+
+                        try {
+                            redisManager.publish("goliath:player:kick", gson.toJson(new KickMessage(player.getUniqueId(), GsonComponentSerializer.gson().serialize(reason))));
+                        } catch (Exception e) {
+                            errorService.generateErrorLog(player.getUniqueId(), player.getName(), "Failed to send Redis Message", e.toString(), true);
+                        }
+                    }
+
+                } catch (Exception e) {
+                    errorService.generateErrorLog(player.getUniqueId(), player.getName(), "Failed to connect to Redis", e.toString(), true);
+                }
+
+                return;
 
             } else {
                 System.out.println("NO DETECTION FOR: " + modName);

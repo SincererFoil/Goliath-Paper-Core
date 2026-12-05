@@ -10,6 +10,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.logging.Level;
 
 public class FlagManager {
@@ -67,7 +68,7 @@ public class FlagManager {
                 plugin.getLogger().log(Level.WARNING, "[AC] Can't load the punish reason from the flag " + flagData.checkName());
             }
 
-            AutopunishData data = new AutopunishData(flagData, reason);
+            AutopunishData data = new AutopunishData(flagData, reason, UUID.randomUUID().toString().substring(0, 8));
 
             redisManager.publish("goliath:anticheat:autopunish", gson.toJson(data));
         }

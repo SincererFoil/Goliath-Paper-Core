@@ -246,7 +246,7 @@ public class PluginRegister {
                 anticheatStateService
         );
 
-        this.modGuardScanService = new ModGuardScanService(plugin, plugin.getRedisManager());
+        this.modGuardScanService = new ModGuardScanService(plugin, plugin.getRedisManager(), errorService);
         this.modGuardPacketListener = new ModGuardPacketListener(modGuardScanService, plugin);
         this.redisHeartbeatService.setServerStatus(ServerStatus.ONLINE);
 
