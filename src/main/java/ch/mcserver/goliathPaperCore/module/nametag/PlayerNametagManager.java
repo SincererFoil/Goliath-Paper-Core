@@ -1,7 +1,6 @@
 package ch.mcserver.goliathPaperCore.module.nametag;
 
 import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
-import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -13,12 +12,11 @@ import org.bukkit.scoreboard.Team;
 public class PlayerNametagManager {
 
 
-    public void updateNametag(Player player) {
-
-        PlayerObject playerObject = PlayerObjectManager.getPlayer(player.getUniqueId());
+    public void updateNametag(Player player, PlayerObject playerObject) {
 
 
-        boolean sfmode = playerObject != null && playerObject.isSfmode();
+
+        boolean sfmode = playerObject != null && playerObject.getPlayerOptions() != null && playerObject.getPlayerOptions().isSfmode();
 
         boolean developer = player.hasPermission("goliath.rank.dev");
 

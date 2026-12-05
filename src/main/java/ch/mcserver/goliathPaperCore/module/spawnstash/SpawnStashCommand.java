@@ -2,6 +2,7 @@ package ch.mcserver.goliathPaperCore.module.spawnstash;
 
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
+import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import ch.mcserver.goliathPaperCore.common.service.CommandErrorService;
 import ch.mcserver.goliathPaperCore.module.spawnstash.type.Column;
 import ch.mcserver.goliathPaperCore.module.spawnstash.type.Line;
@@ -21,17 +22,23 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class SpawnStashCommand implements CommandExecutor {
 
+    private final PlayerObjectManager playerObjectManager;
+
+    public SpawnStashCommand(PlayerObjectManager playerObjectManager) {
+        this.playerObjectManager = playerObjectManager;
+    }
+
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String @NotNull [] args) {
         if (!(sender instanceof Player player)) {
             return false;
         }
         UUID uuid = player.getUniqueId();
-        PlayerObject playerObject = GoliathPaperCore.playerRepository.loadPlayer(uuid);
+        PlayerObject playerObject = playerObjectManager.getPlayer(uuid);
         if (playerObject == null) {
             return false;
         }
-        if (!playerObject.isSfmode()) {
+        if (!playerObject.getPlayerOptions().isSfmode()) {
             CommandErrorService.sendMessage(player);
             return false;
         }

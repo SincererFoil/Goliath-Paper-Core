@@ -267,7 +267,7 @@ public class PluginRegister {
 
 
     private void registerCommands() {
-        plugin.getCommand("spawnstash").setExecutor(new SpawnStashCommand());
+        plugin.getCommand("spawnstash").setExecutor(new SpawnStashCommand(playerObjectManager));
         plugin.getCommand("spawnstash").setTabCompleter(new SpawnStashTabCompleter());
 
         ShowGoliathEnderchest showGoliathEnderchest = new ShowGoliathEnderchest(enderchestRepository);

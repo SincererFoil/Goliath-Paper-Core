@@ -44,7 +44,7 @@ public class GoliathEnderchestCommand implements CommandExecutor {
         PlayerObject targetObject = GoliathPaperCore.getPlayerRepository().loadPlayerByUsername(targetName);
         boolean editable = player.hasPermission("goliath.echest.*");
 
-        showGoliathEnderchest.showEnderchest(player, targetObject.getUuid(), targetObject.getName(), editable);
+        showGoliathEnderchest.showEnderchest(player, targetObject.getPlayerUuid(), targetObject.getUsername(), editable);
 
         return true;
     }
