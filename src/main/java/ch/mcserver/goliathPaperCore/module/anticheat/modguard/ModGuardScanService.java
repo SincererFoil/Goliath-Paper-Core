@@ -28,6 +28,8 @@ public class ModGuardScanService {
         put("key.category.meteor-client.meteor-client", "Meteor");
         put("key.freecam.toggle", "Freecam");
         put("itemscroller.gui.button.config_gui.generic", "Item Scroller");
+        put("key.simpleautoclicker.toggle_left", "Simple Autoclicker");
+        put("key.takeitout.toggle", "TakeItOut");
     }};
 
     private final Plugin plugin;
