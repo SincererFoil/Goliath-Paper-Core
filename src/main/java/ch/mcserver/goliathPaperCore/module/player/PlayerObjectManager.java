@@ -76,7 +76,7 @@ public class PlayerObjectManager implements Listener {
         player.setGameMode(playerObject.getPlayerOptions().getGameMode());
 
         addPlayer(playerObject);
-        playerNametagManager.updateNametag(player);
+        playerNametagManager.updateNametag(player, playerObject);
     }
 
     @EventHandler

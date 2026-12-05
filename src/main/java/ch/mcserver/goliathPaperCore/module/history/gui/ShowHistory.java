@@ -52,7 +52,7 @@ public class ShowHistory implements CommandExecutor {
         }
 
         PlayerObject targetObject = GoliathPaperCore.getPlayerRepository().loadPlayerByUsername(targetName);
-        UUID targetUUID = targetObject.getUuid();
+        UUID targetUUID = targetObject.getPlayerUuid();
 
         openHistory(player, targetUUID);
         return true;
