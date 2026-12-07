@@ -58,6 +58,25 @@ public class PlayerRepository {
         }
     }
 
+    public void updateGameMode(UUID uuid, GameMode gameMode) {
+        try (Connection connection = mySQLManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "UPDATE player_options SET game_mode = ? WHERE player_uuid = ?"
+             )) {
+
+            statement.setString(1, gameMode.name());
+            statement.setString(2, uuid.toString());
+
+            if (statement.executeUpdate() != 1) {
+                throw new IllegalStateException("No player_options row found for " + uuid);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException(
+                    "Failed to update game mode for " + uuid, exception
+            );
+        }
+    }
+
     public PlayerObject loadPlayer(UUID uuid) {
         try (Connection connection = mySQLManager.getConnection()) {
             String username;

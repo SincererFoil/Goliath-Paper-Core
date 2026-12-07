@@ -1,5 +1,6 @@
 package ch.mcserver.goliathPaperCore.module.player.staff;
 
+import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.module.error.ErrorService;
 import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
 import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
