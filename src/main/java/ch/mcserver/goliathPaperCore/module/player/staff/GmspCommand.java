@@ -40,8 +40,6 @@ public class GmspCommand implements CommandExecutor {
         GameMode gameMode = player.getGameMode() == GameMode.SPECTATOR ? GameMode.SURVIVAL : GameMode.SPECTATOR;
 
         player.setGameMode(gameMode);
-        playerObject.getPlayerOptions().setGameMode(gameMode);
-
         return true;
     }
 }
