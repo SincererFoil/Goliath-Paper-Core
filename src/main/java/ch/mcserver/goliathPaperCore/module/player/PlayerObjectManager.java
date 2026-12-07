@@ -120,14 +120,11 @@ public class PlayerObjectManager implements Listener {
 
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onGameModeChange(PlayerGameModeChangeEvent event) {
         Player player = event.getPlayer();
         PlayerObject playerObject = getPlayer(player.getUniqueId());
-
-        if (playerObject == null) {
-            return;
-        }
+        if (playerObject == null) return;
 
         GameMode newGameMode = event.getNewGameMode();
 
@@ -135,12 +132,10 @@ public class PlayerObjectManager implements Listener {
             GoliathPaperCore.playerRepository.updateGameMode(player.getUniqueId(), newGameMode);
             playerObject.getPlayerOptions().setGameMode(newGameMode);
         } catch (Exception exception) {
+            event.setCancelled(true);
             errorService.generateErrorLog(
-                    player.getUniqueId(),
-                    player.getName(),
-                    "Failed to save game mode",
-                    exception.toString(),
-                    false
+                    player.getUniqueId(), player.getName(),
+                    "Failed to save game mode", exception.toString(), false
             );
         }
     }
