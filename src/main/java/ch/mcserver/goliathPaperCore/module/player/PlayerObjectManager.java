@@ -8,7 +8,9 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -79,6 +81,7 @@ public class PlayerObjectManager implements Listener {
         playerNametagManager.updateNametag(player, playerObject);
     }
 
+
     @EventHandler
     public void onPlayerDisconnect(PlayerQuitEvent event) {
 
@@ -115,5 +118,30 @@ public class PlayerObjectManager implements Listener {
 
 
 
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGameModeChange(PlayerGameModeChangeEvent event) {
+        Player player = event.getPlayer();
+        PlayerObject playerObject = getPlayer(player.getUniqueId());
+
+        if (playerObject == null) {
+            return;
+        }
+
+        GameMode newGameMode = event.getNewGameMode();
+
+        try {
+            GoliathPaperCore.playerRepository.updateGameMode(player.getUniqueId(), newGameMode);
+            playerObject.getPlayerOptions().setGameMode(newGameMode);
+        } catch (Exception exception) {
+            errorService.generateErrorLog(
+                    player.getUniqueId(),
+                    player.getName(),
+                    "Failed to save game mode",
+                    exception.toString(),
+                    false
+            );
+        }
     }
 }
