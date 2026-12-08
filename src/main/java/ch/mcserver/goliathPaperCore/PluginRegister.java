@@ -199,7 +199,7 @@ public class PluginRegister {
                 timerUtil
         );
 
-        this.sfModeSubscriber = new SfModeSubscriber(plugin, plugin.getRedisManager(), playerObjectManager);
+        this.sfModeSubscriber = new SfModeSubscriber(plugin, plugin.getRedisManager(), playerObjectManager, errorService);
 
         this.randomTeleportService.startSubscriber();
         this.sfModeSubscriber.start();

@@ -325,13 +325,28 @@ public class PlayerRepository {
 
     private void saveOptions(Connection connection, PlayerOptions options) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE player_options SET game_mode = ?, fly_speed = ? WHERE player_uuid = ?"
+                "UPDATE player_options SET fly_speed = ? WHERE player_uuid = ?"
         )) {
-            statement.setString(1, options.getGameMode().name());
-            statement.setFloat(2, options.getFlySpeed());
-            statement.setString(3, options.getPlayerUuid().toString());
-
+            statement.setFloat(1, options.getFlySpeed());
+            statement.setString(2, options.getPlayerUuid().toString());
             statement.executeUpdate();
+        }
+    }
+
+    public void updateSfmode(UUID uuid, boolean enabled) {
+        try (Connection connection = mySQLManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "UPDATE player_options SET sfmode = ? WHERE player_uuid = ?"
+             )) {
+
+            statement.setBoolean(1, enabled);
+            statement.setString(2, uuid.toString());
+
+            if (statement.executeUpdate() != 1) {
+                throw new IllegalStateException("No player_options row found for " + uuid);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Failed to update SFmode for " + uuid, exception);
         }
     }
 
