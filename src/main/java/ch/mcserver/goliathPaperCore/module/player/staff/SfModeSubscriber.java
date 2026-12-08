@@ -2,6 +2,8 @@ package ch.mcserver.goliathPaperCore.module.player.staff;
 
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.common.database.redis.RedisManager;
+import ch.mcserver.goliathPaperCore.module.error.ErrorService;
+import ch.mcserver.goliathPaperCore.module.nametag.PlayerNametagManager;
 import ch.mcserver.goliathPaperCore.module.player.PlayerObject;
 import ch.mcserver.goliathPaperCore.module.player.PlayerObjectManager;
 import com.google.gson.Gson;
@@ -18,17 +20,25 @@ public class SfModeSubscriber {
     private static final String CHANNEL = "goliath:player:sfmode";
 
     private final GoliathPaperCore plugin;
+
     private final RedisManager redisManager;
+
     private final PlayerObjectManager playerObjectManager;
+
     private final Gson gson = new Gson();
+
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private volatile JedisPubSub subscriber;
 
-    public SfModeSubscriber(GoliathPaperCore plugin, RedisManager redisManager, PlayerObjectManager playerObjectManager) {
+    private ErrorService errorService;
+
+
+    public SfModeSubscriber(GoliathPaperCore plugin, RedisManager redisManager, PlayerObjectManager playerObjectManager, ErrorService errorService) {
         this.plugin = plugin;
         this.redisManager = redisManager;
         this.playerObjectManager = playerObjectManager;
+        this.errorService = errorService;
     }
 
     public void start() {
@@ -54,7 +64,13 @@ public class SfModeSubscriber {
                                     return;
                                 }
 
+
                                 playerObject.getPlayerOptions().setSfmode(message.enabled());
+                                try {
+                                    GoliathPaperCore.getPlayerRepository().updateSfmode(playerObject.getPlayerUuid(), message.enabled());
+                                } catch (Exception e) {
+                                    errorService.generateErrorLog(playerObject.getPlayerUuid(), playerObject.getUsername(), "Failed to update SFMode", e.toString(), true);
+                                }
                             });
                         } catch (Exception exception) {
                             plugin.getLogger().severe("Failed to process SF mode message: " + exception);
