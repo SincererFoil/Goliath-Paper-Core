@@ -274,7 +274,7 @@ public class ModGuardScanService {
 
                 try (Jedis jedis = redisManager.getConnection()) {
                     String key = "goliath:modguard:rejoin-lock:" + player.getUniqueId() + ":" + languageKey;
-                    String result = jedis.set(key, "1", SetParams.setParams().nx().ex(5 * 60));
+                    String result = jedis.set(key, "1", SetParams.setParams().nx().ex(60));
 
                     if (result == null) {
                         FlagData flagData = new FlagData(
@@ -311,8 +311,6 @@ public class ModGuardScanService {
 
                 return;
 
-            } else {
-                System.out.println("NO DETECTION FOR: " + modName);
             }
 
         }

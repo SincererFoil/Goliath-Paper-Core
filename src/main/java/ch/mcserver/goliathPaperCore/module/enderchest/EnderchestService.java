@@ -6,12 +6,15 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class EnderchestService {
 
-    private final Map<UUID, Inventory> openInventories = new HashMap<>();
+    public final Map<UUID, Inventory> openInventories = new HashMap<>();
+    private final Set<UUID> reopening = new HashSet<>();
     private final PlayerEnderchestRepository enderchestRepository;
 
     public EnderchestService(PlayerEnderchestRepository enderchestRepository) {
@@ -19,14 +22,38 @@ public class EnderchestService {
     }
 
     public void openEnderchest(Player player) {
-        if (!enderchestRepository.playerEnderchestExists(player.getUniqueId())) {
-            enderchestRepository.createEnderchest(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        Inventory existing = openInventories.get(uuid);
+
+        if (existing != null) {
+            reopening.add(uuid);
+            try {
+                player.openInventory(existing);
+            } finally {
+                reopening.remove(uuid);
+            }
+            return;
         }
-        Inventory inventory = Bukkit.createInventory(new EnderchestHolder(player.getUniqueId()), 54, "Ender Chest");
-        ItemStack[] itemsInEnderchest = enderchestRepository.loadEnderchest(player.getUniqueId());
-        inventory.setContents(itemsInEnderchest);
-        openInventories.put(player.getUniqueId(), inventory);
+
+        if (!enderchestRepository.playerEnderchestExists(uuid)) {
+            enderchestRepository.createEnderchest(uuid);
+        }
+
+        Inventory inventory = Bukkit.createInventory(
+                new EnderchestHolder(uuid),
+                54,
+                "Ender Chest"
+        );
+
+        ItemStack[] itemsInEnderChest = enderchestRepository.loadEnderchest(uuid);
+        inventory.setContents(itemsInEnderChest);
+
+        openInventories.put(uuid, inventory);
         player.openInventory(inventory);
+    }
+
+    public boolean isReopening(UUID uuid) {
+        return reopening.contains(uuid);
     }
 
     public void removeOpenInventory(UUID uuid) {
@@ -42,5 +69,6 @@ public class EnderchestService {
         }
 
         openInventories.clear();
+        reopening.clear();
     }
 }
