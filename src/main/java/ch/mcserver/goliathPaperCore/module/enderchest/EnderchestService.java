@@ -1,5 +1,6 @@
 package ch.mcserver.goliathPaperCore.module.enderchest;
 
+import ch.mcserver.goliathPaperCore.module.error.ErrorService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -14,11 +15,16 @@ import java.util.UUID;
 public class EnderchestService {
 
     public final Map<UUID, Inventory> openInventories = new HashMap<>();
+
     private final Set<UUID> reopening = new HashSet<>();
+
     private final PlayerEnderchestRepository enderchestRepository;
 
-    public EnderchestService(PlayerEnderchestRepository enderchestRepository) {
+    private ErrorService errorService;
+
+    public EnderchestService(PlayerEnderchestRepository enderchestRepository, ErrorService errorService) {
         this.enderchestRepository = enderchestRepository;
+        this.errorService = errorService;
     }
 
     public void openEnderchest(Player player) {
@@ -35,18 +41,24 @@ public class EnderchestService {
             return;
         }
 
-        if (!enderchestRepository.playerEnderchestExists(uuid)) {
-            enderchestRepository.createEnderchest(uuid);
+        try {
+            if (!enderchestRepository.playerEnderchestExists(uuid)) {
+                enderchestRepository.createEnderchest(uuid);
+            }
+        } catch (Exception e) {
+            errorService.generateErrorLog(uuid, player.getName(), "Failed to create enderchest", e.toString(), true);
         }
 
-        Inventory inventory = Bukkit.createInventory(
-                new EnderchestHolder(uuid),
-                54,
-                "Ender Chest"
-        );
 
-        ItemStack[] itemsInEnderChest = enderchestRepository.loadEnderchest(uuid);
-        inventory.setContents(itemsInEnderChest);
+
+        Inventory inventory = Bukkit.createInventory(new EnderchestHolder(uuid), 54, "Ender Chest");
+        try {
+            ItemStack[] itemsInEnderChest = enderchestRepository.loadEnderchest(uuid);
+            inventory.setContents(itemsInEnderChest);
+        } catch (Exception e) {
+            errorService.generateErrorLog(uuid, player.getName(), "Failed to load EnderChest", e.toString(), true);
+            return;
+        }
 
         openInventories.put(uuid, inventory);
         player.openInventory(inventory);
@@ -62,10 +74,12 @@ public class EnderchestService {
 
     public void saveAllOpenEnderchests() {
         for (Map.Entry<UUID, Inventory> entry : openInventories.entrySet()) {
-            enderchestRepository.saveEnderchest(
-                    entry.getKey(),
-                    entry.getValue().getContents()
-            );
+            try {
+
+                enderchestRepository.saveEnderchest(entry.getKey(), entry.getValue().getContents());
+            } catch (Exception e) {
+
+            }
         }
 
         openInventories.clear();
