@@ -302,7 +302,7 @@ public class PluginRegister {
                 .registerEvents(new CommandErrorService(), plugin);
 
         plugin.getServer().getPluginManager()
-                .registerEvents(new EnderchestListener(enderchestService, enderchestRepository), plugin);
+                .registerEvents(new EnderchestListener(enderchestService, enderchestRepository, errorService), plugin);
 
         plugin.getServer().getPluginManager()
                 .registerEvents(new GoliathEnderchestViewListener(enderchestRepository), plugin);

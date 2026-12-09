@@ -1,5 +1,6 @@
 package ch.mcserver.goliathPaperCore.module.enderchest;
 
+import ch.mcserver.goliathPaperCore.module.error.ErrorService;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
@@ -22,13 +23,12 @@ public class EnderchestListener implements Listener {
 
     private final EnderchestService enderchestService;
     private final PlayerEnderchestRepository enderchestRepository;
+    private ErrorService errorService;
 
-    public EnderchestListener(
-            EnderchestService enderchestService,
-            PlayerEnderchestRepository enderchestRepository
-    ) {
+    public EnderchestListener(EnderchestService enderchestService, PlayerEnderchestRepository enderchestRepository, ErrorService errorService) {
         this.enderchestService = enderchestService;
         this.enderchestRepository = enderchestRepository;
+        this.errorService = errorService;
     }
 
     @EventHandler
@@ -81,11 +81,13 @@ public class EnderchestListener implements Listener {
             return;
         }
 
-        enderchestRepository.saveEnderchest(
-                uuid,
-                event.getInventory().getContents()
-        );
-        enderchestService.removeOpenInventory(uuid);
+        try {
+            enderchestRepository.saveEnderchest(uuid, event.getInventory().getContents());
+        } catch (Exception e) {
+            errorService.generateErrorLog(uuid, event.getPlayer().getName(), "Failed to save EnderChest", e.toString(), true);
+            return;
+        }
+
 
         EnderChest chest = openedEnderChests.remove(uuid);
         if (chest != null) {
@@ -103,10 +105,15 @@ public class EnderchestListener implements Listener {
             return;
         }
 
-        enderchestRepository.saveEnderchest(
-                uuid,
-                inventory.getContents()
-        );
+
+        try {
+            enderchestRepository.saveEnderchest(uuid, inventory.getContents());
+
+        } catch (Exception e) {
+            errorService.generateErrorLog(uuid, event.getPlayer().getName(), "Failed to save EnderChest", e.toString(), true);
+            return;
+        }
+
         enderchestService.removeOpenInventory(uuid);
 
         EnderChest chest = openedEnderChests.remove(uuid);

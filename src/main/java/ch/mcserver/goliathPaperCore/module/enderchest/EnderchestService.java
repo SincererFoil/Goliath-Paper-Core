@@ -43,10 +43,16 @@ public class EnderchestService {
 
         try {
             if (!enderchestRepository.playerEnderchestExists(uuid)) {
-                enderchestRepository.createEnderchest(uuid);
+                try {
+                    enderchestRepository.createEnderchest(uuid);
+                } catch (Exception e) {
+                    errorService.generateErrorLog(uuid, player.getName(), "Failed to create EnderChest", e.toString(), true);
+                    return;
+                }
             }
         } catch (Exception e) {
-            errorService.generateErrorLog(uuid, player.getName(), "Failed to create enderchest", e.toString(), true);
+            errorService.generateErrorLog(uuid, player.getName(), "Failed to check if a EnderChest exists", e.toString(), true);
+            return;
         }
 
 
@@ -75,10 +81,10 @@ public class EnderchestService {
     public void saveAllOpenEnderchests() {
         for (Map.Entry<UUID, Inventory> entry : openInventories.entrySet()) {
             try {
-
                 enderchestRepository.saveEnderchest(entry.getKey(), entry.getValue().getContents());
             } catch (Exception e) {
-
+                errorService.generateErrorLog(entry.getKey(), "null", "Failed to save EnderChest", e.toString(), true);
+                return;
             }
         }
 
