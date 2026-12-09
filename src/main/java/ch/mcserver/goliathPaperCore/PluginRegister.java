@@ -163,7 +163,6 @@ public class PluginRegister {
 
         this.enderchestCollection = this.mongoManager.getMongoCollection("player_enderchest");
         this.enderchestRepository = new PlayerEnderchestRepository(enderchestCollection);
-        this.enderchestService = new EnderchestService(enderchestRepository);
 
         this.errorLogCollection = this.mongoManager.getMongoCollection("error_logs");
         this.errorLogRepository = new ErrorLogRepository(errorLogCollection);
@@ -182,6 +181,7 @@ public class PluginRegister {
         historySnapshot = new HistorySnapshot(playerInventorySnapshotRepository);
 
         playerObjectManager = new PlayerObjectManager(errorService, historySnapshot);
+        this.enderchestService = new EnderchestService(enderchestRepository, errorService);
 
 
 
