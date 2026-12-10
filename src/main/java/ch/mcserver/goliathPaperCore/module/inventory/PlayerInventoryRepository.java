@@ -348,7 +348,7 @@ public class PlayerInventoryRepository {
 
     private boolean releaseLock(UUID uuid, String token) {
         try (var jedis = redisManager.getConnection()) {
-            // lua
+
             String script = "if redis.call('get',KEYS[1]) == ARGV[1] then return redis.call('del',KEYS[1]) end return 0";
 
             return Long.valueOf(1).equals(jedis.eval(

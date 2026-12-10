@@ -93,6 +93,8 @@ public class PlayerSettings {
 
     private boolean destroyPearlOnDeath;
 
+    private boolean dirty;
+
     public PlayerSettings(UUID playerUuid, boolean publicChat, Audience privateMessages, boolean serverChatMessages, boolean serverHotbarMessages, LimitedAudience deathMessages, LimitedAudience advancementMessages, LimitedAudience joinLeaveMessages, boolean paymentAlerts, boolean teleportAlerts, boolean bountyAlerts, boolean auctionAlerts, boolean orderAlerts, boolean serverSounds, boolean followAlerts, boolean fastCrystals, boolean totemParticles, boolean explosionParticles, boolean explosionSounds, boolean combatTimer, boolean displayDonutPlus, boolean displayMoneyNametags, boolean displayItemWorthLore, boolean teleportConfirmMenus, Audience teleportRequests, Audience teleportHereRequests, Audience allowPayments, boolean randomizedCoords, boolean privateTransactions, boolean scoreboard, boolean showMoney, boolean showShards, boolean showKills, boolean showDeaths, boolean showPlaytime, boolean auctionQuickBuy, boolean auctionQuickSell, boolean mobSpawns, boolean phantomSpawns, boolean nightVision, boolean destroyPearlOnDeath) {
         this.playerUuid = playerUuid;
         this.publicChat = publicChat;
@@ -135,6 +137,7 @@ public class PlayerSettings {
         this.phantomSpawns = phantomSpawns;
         this.nightVision = nightVision;
         this.destroyPearlOnDeath = destroyPearlOnDeath;
+        this.dirty = false;
     }
 
     public UUID getplayerUuid() {
@@ -459,5 +462,17 @@ public class PlayerSettings {
 
     public void setDestroyPearlOnDeath(boolean destroyPearlOnDeath) {
         this.destroyPearlOnDeath = destroyPearlOnDeath;
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    public void markDirty() {
+        this.dirty = true;
+    }
+
+    public void clearDirty() {
+        this.dirty = false;
     }
 }
