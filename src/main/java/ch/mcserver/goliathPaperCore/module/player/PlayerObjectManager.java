@@ -4,6 +4,8 @@ import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.module.error.ErrorService;
 import ch.mcserver.goliathPaperCore.module.history.snapshot.HistorySnapshot;
 import ch.mcserver.goliathPaperCore.module.nametag.PlayerNametagManager;
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -79,6 +81,10 @@ public class PlayerObjectManager implements Listener {
 
         addPlayer(playerObject);
         playerNametagManager.updateNametag(player, playerObject);
+
+        ClientVersion version = PacketEvents.getAPI().getPlayerManager().getClientVersion(player);
+
+        playerObject.setClientVersion(version);
     }
 
 

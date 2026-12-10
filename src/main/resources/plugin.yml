@@ -23,6 +23,8 @@ commands:
     description: Game mode Switch for Admin's
   rtp:
     description: Teleport's the player to a random location
+  settings:
+    description: opens a settings menu
 
 
 

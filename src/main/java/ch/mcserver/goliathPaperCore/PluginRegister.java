@@ -39,6 +39,9 @@ import ch.mcserver.goliathPaperCore.module.history.snapshot.HistorySnapshot;
 import ch.mcserver.goliathPaperCore.module.history.snapshot.PlayerInventorySnapshotRepository;
 import ch.mcserver.goliathPaperCore.module.inventory.InventoryListener;
 import ch.mcserver.goliathPaperCore.module.inventory.PlayerInventoryRepository;
+import ch.mcserver.goliathPaperCore.module.player.settings.PlayerSettingsService;
+import ch.mcserver.goliathPaperCore.module.player.settings.SettingsCommand;
+import ch.mcserver.goliathPaperCore.module.player.settings.gui.SettingsGuiListener;
 import ch.mcserver.goliathPaperCore.module.player.staff.GmspCommand;
 import ch.mcserver.goliathPaperCore.module.player.staff.SfModeSubscriber;
 import ch.mcserver.goliathPaperCore.module.player.location.PlayerLocationManager;
@@ -84,6 +87,7 @@ public class PluginRegister {
 
     private MongoCollection<Document> historyPlayerInventoryCollection;
     private PlayerInventorySnapshotRepository playerInventorySnapshotRepository;
+    private PlayerSettingsRepository playerSettingsRepository;
 
     private SectorRepository sectorRepository;
 
@@ -113,6 +117,8 @@ public class PluginRegister {
     private SectorResolver sectorResolver;
 
     private SectorTransferService sectorTransferService;
+
+    private PlayerSettingsService playerSettingsService;
 
     private ShutdownService shutdownService;
 
@@ -209,42 +215,25 @@ public class PluginRegister {
 
 
         this.playerLocationRepository = new PlayerLocationRepository(mySQLManager);
+        this.playerSettingsRepository = new PlayerSettingsRepository(mySQLManager);
+
         this.goliathChat = new GoliathChat(plugin);
         String serverName = GoliathPaperCore.config.node("server", "name").getString("unknown");
 
-        this.playerLocationManager = new PlayerLocationManager(
-                plugin,
-                playerLocationRepository,
-                serverName
-        );
+        this.playerLocationManager = new PlayerLocationManager(plugin, playerLocationRepository, serverName);
 
-        this.shutdownService = new ShutdownService(
-                this.plugin.getLogger(),
-                this.mongoManager,
-                this.enderchestService,
-                this.playerInventoryRepository
-        );
+        this.shutdownService = new ShutdownService(this.plugin.getLogger(), this.mongoManager, this.enderchestService, this.playerInventoryRepository);
 
-        this.flagManager = new FlagManager(
-                plugin,
-                plugin.getRedisManager()
-        );
+        this.flagManager = new FlagManager(plugin, plugin.getRedisManager());
 
         this.playerDataManager = new PlayerDataManager(flagManager);
+        this.playerSettingsService = new PlayerSettingsService(errorService, playerSettingsRepository, playerObjectManager);
 
         this.anticheatRepository = new AnticheatRepository(mySQLManager);
 
-        this.anticheatStateService = new AnticheatStateService(
-                plugin,
-                anticheatRepository,
-                playerDataManager
-        );
+        this.anticheatStateService = new AnticheatStateService(plugin, anticheatRepository, playerDataManager);
 
-        this.anticheatListener = new AnticheatListener(
-                plugin,
-                playerDataManager,
-                anticheatStateService
-        );
+        this.anticheatListener = new AnticheatListener(plugin, playerDataManager, anticheatStateService);
 
         this.modGuardScanService = new ModGuardScanService(plugin, plugin.getRedisManager(), errorService);
         this.modGuardPacketListener = new ModGuardPacketListener(modGuardScanService, plugin);
@@ -278,6 +267,7 @@ public class PluginRegister {
         plugin.getCommand("rtp").setTabCompleter(new RandomTeleportTabCompleter());
 
         plugin.getCommand("gmsp").setExecutor(new GmspCommand(playerObjectManager, errorService));
+        plugin.getCommand("settings").setExecutor(new SettingsCommand(playerObjectManager, errorService, playerSettingsService));
     }
 
     private void registerListeners() {
@@ -336,6 +326,9 @@ public class PluginRegister {
 
         plugin.getServer().getPluginManager()
                 .registerEvents(timerUtil, plugin);
+
+        plugin.getServer().getPluginManager()
+                        .registerEvents(new SettingsGuiListener(playerSettingsService, playerObjectManager), plugin);
 
         PacketEvents.getAPI().getEventManager()
                 .registerListener(anticheatListener);

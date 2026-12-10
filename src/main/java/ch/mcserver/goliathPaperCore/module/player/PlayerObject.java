@@ -5,6 +5,7 @@ import ch.mcserver.goliathPaperCore.module.player.balance.PlayerBalance;
 import ch.mcserver.goliathPaperCore.module.player.options.PlayerOptions;
 import ch.mcserver.goliathPaperCore.module.player.settings.PlayerSettings;
 import ch.mcserver.goliathPaperCore.module.player.stats.PlayerStatistics;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 import java.util.UUID;
 
@@ -26,6 +27,8 @@ public class PlayerObject {
     private PlayerSettings playerSettings;
 
     private PlayerStatistics playerStatistics;
+
+    private ClientVersion clientVersion;
 
     public PlayerObject(UUID playerUuid, String username, long firstJoin, long lastJoin, PlayerBalance playerBalance, PlayerOptions playerOptions, PlayerSettings playerSettings, PlayerStatistics playerStatistics) {
         this.playerUuid = playerUuid;
@@ -96,5 +99,13 @@ public class PlayerObject {
 
     public void setPlayerStatistics(PlayerStatistics playerStatistics) {
         this.playerStatistics = playerStatistics;
+    }
+
+    public ClientVersion getClientVersion() {
+        return  clientVersion;
+    }
+
+    public  void setClientVersion(ClientVersion clientVersion) {
+        this.clientVersion = clientVersion;
     }
 }
