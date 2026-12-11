@@ -228,7 +228,7 @@ public class PluginRegister {
 
         this.flagManager = new FlagManager(plugin, plugin.getRedisManager());
 
-        this.playerDataManager = new PlayerDataManager(flagManager);
+        this.playerDataManager = new PlayerDataManager(flagManager, fakePlayerUtil);
         this.playerSettingsService = new PlayerSettingsService(errorService, playerSettingsRepository, playerObjectManager);
 
         this.anticheatRepository = new AnticheatRepository(mySQLManager);

@@ -5,4 +5,5 @@ public enum FlagType {
     INVALID_A,
     INVALID_B,
     DISALLOWED_MOD,
+    SPAWNER_PROTECTION
 }

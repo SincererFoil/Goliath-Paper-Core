@@ -1,5 +1,6 @@
 package ch.mcserver.goliathPaperCore.module.anticheat.data.player;
 
+import ch.mcserver.goliathPaperCore.common.service.FakePlayerUtil;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
 import org.bukkit.Bukkit;
@@ -14,14 +15,15 @@ public class PlayerDataManager {
 
     private final Map<UUID, PlayerData> playerDataMap = new HashMap<>();
     private final FlagManager flagManager;
+    private final FakePlayerUtil fakePlayerUtil;
 
-    public PlayerDataManager(FlagManager flagManager) {
+    public PlayerDataManager(FlagManager flagManager, FakePlayerUtil fakePlayerUtil) {
         this.flagManager = flagManager;
+        this.fakePlayerUtil = fakePlayerUtil;
     }
 
     public PlayerData create(UUID uuid, String username) {
-        PlayerData playerData =
-                new PlayerData(uuid, username, flagManager);
+        PlayerData playerData = new PlayerData(uuid, username, flagManager, fakePlayerUtil);
 
         playerDataMap.put(uuid, playerData);
         return playerData;

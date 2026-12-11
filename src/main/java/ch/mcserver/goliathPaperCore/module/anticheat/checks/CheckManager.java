@@ -1,5 +1,8 @@
 package ch.mcserver.goliathPaperCore.module.anticheat.checks;
 
+import ch.mcserver.goliathPaperCore.common.service.FakePlayerUtil;
+import ch.mcserver.goliathPaperCore.module.anticheat.checks.invalid.InvalidA;
+import ch.mcserver.goliathPaperCore.module.anticheat.checks.spawnerprotection.SpawnerProtectionA;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.CheckState;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.PacketData;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
@@ -12,10 +15,11 @@ public class CheckManager {
 
     private final List<Check> checks;
 
-    public CheckManager(PlayerData playerData, FlagManager flagManager) {
+    public CheckManager(PlayerData playerData, FlagManager flagManager, FakePlayerUtil fakePlayerUtil) {
         this.checks = new ArrayList<>();
         // Initializes Invalid A check
         checks.add(new InvalidA(playerData, flagManager));
+        checks.add(new SpawnerProtectionA(playerData, flagManager, fakePlayerUtil));
     }
 
     public void handle(PacketData data) {
