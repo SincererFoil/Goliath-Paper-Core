@@ -4,7 +4,7 @@ import ch.mcserver.goliathPaperCore.common.service.FakePlayerUtil;
 import ch.mcserver.goliathPaperCore.module.anticheat.checks.invalid.InvalidA;
 import ch.mcserver.goliathPaperCore.module.anticheat.checks.spawnerprotection.SpawnerProtectionA;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.CheckState;
-import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.PacketData;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.PacketData;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
 

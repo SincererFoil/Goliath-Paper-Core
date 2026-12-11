@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore.module.anticheat.checks.invalid;
 
 import ch.mcserver.goliathPaperCore.module.anticheat.checks.Check;
-import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.PacketData;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.PacketData;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagType;
