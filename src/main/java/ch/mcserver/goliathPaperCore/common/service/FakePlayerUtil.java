@@ -123,8 +123,8 @@ public class FakePlayerUtil {
                     new WrapperPlayServerDestroyEntities(entityId);
 
             for (User user : viewers) {
-                user.sendPacket(removePacket);
                 user.sendPacket(destroyPacket);
+                user.sendPacket(removePacket);
             }
         }, duration * 20L);
     }
