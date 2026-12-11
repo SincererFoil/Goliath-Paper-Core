@@ -1,10 +1,9 @@
-package ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData;
+package ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata;
 
 
 
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
-import org.bukkit.event.block.Action;
 
 import java.util.UUID;
 

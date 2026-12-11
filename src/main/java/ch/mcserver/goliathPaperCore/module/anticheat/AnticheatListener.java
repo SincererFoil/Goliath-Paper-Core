@@ -4,7 +4,7 @@ package ch.mcserver.goliathPaperCore.module.anticheat;
 import ch.mcserver.goliathPaperCore.GoliathPaperCore;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.AnticheatStateService;
 
-import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.*;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.*;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PlayerDataManager;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
 import com.github.retrooper.packetevents.PacketEvents;
@@ -17,9 +17,7 @@ import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.*;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
-import com.mongodb.Block;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -28,6 +26,7 @@ import org.bukkit.event.Listener;
 
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -54,11 +53,19 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
     }
 
     @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        PlayerData data = playerDataManager.get(event.getPlayer().getUniqueId());
+        if (data != null) {
+            data.setWorld(event.getPlayer().getWorld());
+        }
+    }
+
+    @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
         PlayerData data = playerDataManager.create(player.getUniqueId(), player.getName());
-
+        data.setWorld(player.getWorld());
         stateService.load(data);
     }
 

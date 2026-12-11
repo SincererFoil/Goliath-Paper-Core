@@ -2,14 +2,16 @@ package ch.mcserver.goliathPaperCore.module.anticheat.checks.spawnerprotection;
 
 import ch.mcserver.goliathPaperCore.common.service.FakePlayerUtil;
 import ch.mcserver.goliathPaperCore.module.anticheat.checks.Check;
-import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.DigPacketData;
-import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.PacketData;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.BlockInteractPacketData;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.DigPacketData;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.PacketData;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -21,7 +23,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-import static ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.DigAction.START_DESTROY_BLOCK;
+import static ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.DigAction.START_DESTROY_BLOCK;
 
 public class SpawnerProtectionA extends Check {
 
@@ -71,11 +73,31 @@ public class SpawnerProtectionA extends Check {
 
             probeEvaluated = true;
             probeResolved = true;
-            buffer++;
+            buffer = buffer +  1.75;
 
             if (buffer >= 2) {
                 flag(String.valueOf(buffer));
+                buffer = 0;
             }
+            return;
+        } else if (event instanceof BlockInteractPacketData interact) {
+            if (probeStartedAt == 0 || probeResolved) return;
+            if (now - probeStartedAt > TimeUnit.SECONDS.toNanos(5)) return;
+
+            Location interactLocation = new Location(playerData.getWorld(), interact.blockX(), interact.blockY(), interact.blockZ());
+
+            if (interactLocation.getBlock().getType() == Material.SPAWNER || interactLocation.getBlock().getType() == Material.ENDER_CHEST) {
+                probeEvaluated = true;
+                probeResolved = true;
+                buffer++;
+
+                if (buffer >= 2) {
+                    flag(String.valueOf(buffer));
+                    buffer = 0;
+                }
+
+            }
+
             return;
         }
 
@@ -92,13 +114,17 @@ public class SpawnerProtectionA extends Check {
         int cz = center.getBlockZ();
         World world = center.getWorld();
 
-        if (probeStartedAt != 0 && now - probeStartedAt < TimeUnit.MINUTES.toNanos(5)) return;
+        if (probeStartedAt != 0 && now - probeStartedAt < TimeUnit.MINUTES.toNanos(1)) return; // TODO SET TO 5 min
 
         if (scannedSpawnerLocation != null && world.equals(scannedSpawnerLocation.getWorld())
                 &&world.isChunkLoaded(scannedSpawnerLocation.getBlockX() >> 4, scannedSpawnerLocation.getBlockZ() >> 4) && scannedSpawnerLocation.distanceSquared(center) <= 25) {
             if (scannedSpawnerLocation.getBlock().getType() == Material.SPAWNER) {
                 probeStartedAt = now;
-                List< Serializable> result = fakePlayerUtil.spawnFakePlayer("MineProbe", new Location(world, cx, -68, cz, 0, 0), 16, 5, true);
+                List< Serializable> result = fakePlayerUtil.spawnFakePlayer("MineProbe", new Location(world, cx, -66, cz, 0, 0), 16, 5, true);
+                if (result == null || (Integer) result.get(2) == 0) {
+                    probeStartedAt = 0;
+                    return;
+                }
                 probeEvaluated = false;
                 probeResolved = false;
                 return;
@@ -116,7 +142,11 @@ public class SpawnerProtectionA extends Check {
                     if (block.getType() == Material.SPAWNER) {
                         scannedSpawnerLocation = block.getLocation();
                         probeStartedAt = now;
-                        List< Serializable> result = fakePlayerUtil.spawnFakePlayer("MineProbe", new Location(world, cx, -68, cz, 0, 0), 16, 5, true);
+                        List< Serializable> result = fakePlayerUtil.spawnFakePlayer("MineProbe", new Location(world, cx, -66, cz, 0, 0), 16, 5, true);
+                        if (result == null || (Integer) result.get(2) == 0) {
+                            probeStartedAt = 0;
+                            return;
+                        }
                         probeEvaluated = false;
                         probeResolved = false;
                         return;
@@ -131,6 +161,6 @@ public class SpawnerProtectionA extends Check {
     @Override
     public Set<PacketTypeCommon> getPacketTypes() {
         return Set.of(PacketType.Play.Client.PLAYER_FLYING, PacketType.Play.Client.PLAYER_POSITION, PacketType.Play.Client.PLAYER_ROTATION,
-                PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION, PacketType.Play.Client.PLAYER_DIGGING);
+                PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION, PacketType.Play.Client.PLAYER_DIGGING, PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT);
     }
 }

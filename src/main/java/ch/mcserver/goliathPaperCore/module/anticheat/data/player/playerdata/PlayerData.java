@@ -2,7 +2,7 @@ package ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata;
 
 import ch.mcserver.goliathPaperCore.common.service.FakePlayerUtil;
 import ch.mcserver.goliathPaperCore.module.anticheat.checks.CheckManager;
-import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.*;
+import ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata.*;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -12,7 +12,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.time.Duration;
@@ -2160,6 +2159,7 @@ public class PlayerData {
 
         if (moving) {
             ticksSinceMove = 0;
+            markActivity();
         }
 
     }

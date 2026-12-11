@@ -1,4 +1,4 @@
-package ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData;
+package ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata;
 
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import org.bukkit.inventory.ItemStack;

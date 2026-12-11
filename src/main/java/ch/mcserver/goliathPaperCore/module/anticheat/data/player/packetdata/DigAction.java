@@ -1,4 +1,4 @@
-package ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData;
+package ch.mcserver.goliathPaperCore.module.anticheat.data.player.packetdata;
 
 public enum DigAction {
     START_DESTROY_BLOCK,
