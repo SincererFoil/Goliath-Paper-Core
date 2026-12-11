@@ -14,6 +14,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.time.Duration;
 import java.util.*;
 
 public class PlayerData {
@@ -405,19 +406,20 @@ public class PlayerData {
         this.username = username;
         this.uuid = uuid;
         this.checkManager = new CheckManager(this, flagManager);
-        positionInitialized = false;
-        rotationInitialized = false;
+        this.positionInitialized = false;
+        this.rotationInitialized = false;
 
-        hotbarSlotChanges = new ArrayList<>();
-        inventoryClickHistory = new ArrayList<>();
-        yawHistory = new ArrayList<>();
-        pitchHistory = new ArrayList<>();
-        deltaYawHistory = new ArrayList<>();
-        deltaPitchHistory = new ArrayList<>();
-        blockBreakHistory = new ArrayList<>();
-        blockPlaceHistory = new ArrayList<>();
-        attackHistory = new ArrayList<>();
-        actionHistory = new ArrayList<>();
+        this.hotbarSlotChanges = new ArrayList<>();
+        this.inventoryClickHistory = new ArrayList<>();
+        this.yawHistory = new ArrayList<>();
+        this.pitchHistory = new ArrayList<>();
+        this.deltaYawHistory = new ArrayList<>();
+        this.deltaPitchHistory = new ArrayList<>();
+        this.blockBreakHistory = new ArrayList<>();
+        this.blockPlaceHistory = new ArrayList<>();
+        this.attackHistory = new ArrayList<>();
+        this.actionHistory = new ArrayList<>();
+        this.lastAction = System.currentTimeMillis();
     }
 
     public UUID getUuid() {
@@ -1908,6 +1910,14 @@ public class PlayerData {
         this.checkStateLoaded = checkStateLoaded;
     }
 
+    public void markActivity() {
+        lastActionTime = System.nanoTime();
+    }
+
+    public boolean isAfkFor(Duration duration) {
+        return System.nanoTime() - lastActionTime >= duration.toNanos();
+    }
+
     public void tick() {
         ticksSinceTeleport++;
         ticksSinceAttack++;
@@ -2081,6 +2091,7 @@ public class PlayerData {
         if (rotating) {
             ticksSinceRotation = 0;
             rotationSamples++;
+            markActivity();
         }
 
     }
@@ -2158,6 +2169,8 @@ public class PlayerData {
         lastAttackTime = data.receivedAt();
         ticksSinceAttack = 0;
 
+        markActivity();
+
         lastTarget = data.targetName();
 
         lastTargetEntityId = data.targetEntityId();
@@ -2203,6 +2216,8 @@ public class PlayerData {
 
         lastHeldItemChangePacket = data.receivedAt();
 
+        markActivity();
+
         hotbarSlotChanges.add(data.slot());
         if (hotbarSlotChanges.size() > 300) {
             hotbarSlotChanges.removeFirst();
@@ -2228,6 +2243,8 @@ public class PlayerData {
         cursorItem = data.cursorItem();
 
         clickingInventory = true;
+
+        markActivity();
 
         lastWindowClickPacket = data.receivedAt();
 

@@ -1,7 +1,7 @@
 package ch.mcserver.goliathPaperCore;
 
 import ch.mcserver.goliathPaperCore.common.database.mongodb.ErrorLogRepository;
-import ch.mcserver.goliathPaperCore.common.service.TimerUtil;
+import ch.mcserver.goliathPaperCore.common.service.*;
 import ch.mcserver.goliathPaperCore.common.database.mongodb.ChatLogRepository;
 import ch.mcserver.goliathPaperCore.common.database.mongodb.HistoryRepository;
 import ch.mcserver.goliathPaperCore.common.database.mongodb.MongoDBManager;
@@ -12,9 +12,6 @@ import ch.mcserver.goliathPaperCore.common.pluginmessage.CommandUpdateMessenger;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.GoliathTeleportMessenger;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.HistorySnapshotMessenger;
 import ch.mcserver.goliathPaperCore.common.pluginmessage.LocationMessenger;
-import ch.mcserver.goliathPaperCore.common.service.CommandErrorService;
-import ch.mcserver.goliathPaperCore.common.service.ShutdownService;
-import ch.mcserver.goliathPaperCore.common.service.SpawnerService;
 import ch.mcserver.goliathPaperCore.module.anticheat.AnticheatListener;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.AnticheatStateService;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PlayerDataManager;
@@ -53,6 +50,7 @@ import ch.mcserver.goliathPaperCore.module.randomteleport.RandomTeleportTabCompl
 import ch.mcserver.goliathPaperCore.module.sector.*;
 import ch.mcserver.goliathPaperCore.module.spawn.DoubleJumpBoostListener;
 import ch.mcserver.goliathPaperCore.module.spawn.SpawnListener;
+import ch.mcserver.goliathPaperCore.module.spawnplayer.SpawnPlayerCommand;
 import ch.mcserver.goliathPaperCore.module.spawnstash.SpawnStashCommand;
 import ch.mcserver.goliathPaperCore.module.spawnstash.SpawnStashTabCompleter;
 import com.github.retrooper.packetevents.PacketEvents;
@@ -130,6 +128,8 @@ public class PluginRegister {
 
     private TimerUtil timerUtil;
 
+    private FakePlayerUtil fakePlayerUtil;
+
     private final String region = GoliathPaperCore.config.node("world-system", "region").getString("NA_EAST");
 
     private final String dimension = GoliathPaperCore.config.node("world-system", "dimension").getString("OVERWORLD");
@@ -198,6 +198,8 @@ public class PluginRegister {
         }
 
         this.timerUtil = new TimerUtil(plugin);
+        this.fakePlayerUtil = new FakePlayerUtil(plugin);
+
         this.randomTeleportService = new RandomTeleportService(
                 plugin.getRedisManager(),
                 sectorRepository,
@@ -258,6 +260,8 @@ public class PluginRegister {
     private void registerCommands() {
         plugin.getCommand("spawnstash").setExecutor(new SpawnStashCommand(playerObjectManager));
         plugin.getCommand("spawnstash").setTabCompleter(new SpawnStashTabCompleter());
+
+        plugin.getCommand("spawnplayer").setExecutor(new SpawnPlayerCommand(fakePlayerUtil));
 
         ShowGoliathEnderchest showGoliathEnderchest = new ShowGoliathEnderchest(enderchestRepository);
         plugin.getCommand("echest").setExecutor(new GoliathEnderchestCommand(showGoliathEnderchest));

@@ -11,6 +11,9 @@ commands:
   spawnstash:
     permission: goliath.staff.spawnstash
     description: Spawns a Fake Base
+  spawnplayer:
+    permission: goliath.staff.spawnplayer
+    description: Spawns a Fake Player
   echest:
     permission: goliath.staff.echest
     description: View or edit a player's enderchest
