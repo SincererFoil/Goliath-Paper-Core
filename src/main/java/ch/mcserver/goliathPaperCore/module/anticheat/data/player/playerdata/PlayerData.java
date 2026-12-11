@@ -1,5 +1,6 @@
 package ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata;
 
+import ch.mcserver.goliathPaperCore.common.service.FakePlayerUtil;
 import ch.mcserver.goliathPaperCore.module.anticheat.checks.CheckManager;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.*;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
@@ -402,10 +403,10 @@ public class PlayerData {
     private boolean checkStateLoaded;
 
 
-    public PlayerData(UUID uuid, String username, FlagManager flagManager) {
+    public PlayerData(UUID uuid, String username, FlagManager flagManager, FakePlayerUtil fakePlayerUtil) {
         this.username = username;
         this.uuid = uuid;
-        this.checkManager = new CheckManager(this, flagManager);
+        this.checkManager = new CheckManager(this, flagManager, fakePlayerUtil);
         this.positionInitialized = false;
         this.rotationInitialized = false;
 

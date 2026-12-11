@@ -1,5 +1,6 @@
-package ch.mcserver.goliathPaperCore.module.anticheat.checks;
+package ch.mcserver.goliathPaperCore.module.anticheat.checks.invalid;
 
+import ch.mcserver.goliathPaperCore.module.anticheat.checks.Check;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.PacketData.PacketData;
 import ch.mcserver.goliathPaperCore.module.anticheat.data.player.playerdata.PlayerData;
 import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
@@ -9,7 +10,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 
 import java.util.Set;
 
-public class InvalidA extends Check{
+public class InvalidA extends Check {
 
     public InvalidA(PlayerData playerData, FlagManager flagManager) {
         super(playerData, FlagType.INVALID_A, flagManager);
