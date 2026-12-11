@@ -105,7 +105,7 @@ public class SpawnerProtectionA extends Check {
 
         nextScanAt = now + TimeUnit.SECONDS.toNanos(30);
 
-        if (!playerData.isAfkFor(Duration.ofMinutes(1))) return; //TODO Change AFK - Duration to 5 min
+        if (!playerData.isAfkFor(Duration.ofMinutes(10))) return;
 
         Location center = new Location(playerData.getWorld(), playerData.getX(), playerData.getY(), playerData.getZ());
 
@@ -114,7 +114,7 @@ public class SpawnerProtectionA extends Check {
         int cz = center.getBlockZ();
         World world = center.getWorld();
 
-        if (probeStartedAt != 0 && now - probeStartedAt < TimeUnit.MINUTES.toNanos(1)) return; // TODO SET TO 5 min
+        if (probeStartedAt != 0 && now - probeStartedAt < TimeUnit.MINUTES.toNanos(5)) return;
 
         if (scannedSpawnerLocation != null && world.equals(scannedSpawnerLocation.getWorld())
                 &&world.isChunkLoaded(scannedSpawnerLocation.getBlockX() >> 4, scannedSpawnerLocation.getBlockZ() >> 4) && scannedSpawnerLocation.distanceSquared(center) <= 25) {
