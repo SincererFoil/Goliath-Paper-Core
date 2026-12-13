@@ -49,7 +49,7 @@ public class SpawnerProtectionA extends Check {
     public void handle(PacketData event) {
         long now = System.nanoTime();
 
-        if (probeStartedAt != 0 && !probeResolved && now - probeStartedAt > TimeUnit.SECONDS.toNanos(5)) {
+        if (probeStartedAt != 0 && !probeResolved && now - probeStartedAt > TimeUnit.SECONDS.toNanos(10)) {
             if (!probeEvaluated) {
                 buffer = Math.max(0, buffer - 0.5);
             }
@@ -64,7 +64,7 @@ public class SpawnerProtectionA extends Check {
         if (event instanceof DigPacketData dig) {
             if (dig.action() != START_DESTROY_BLOCK) return;
             if (probeStartedAt == 0 || probeResolved) return;
-            if (now - probeStartedAt > TimeUnit.SECONDS.toNanos(5)) return;
+            if (now - probeStartedAt > TimeUnit.SECONDS.toNanos(10)) return;
 
             Location digLocation =
                     new Location(playerData.getWorld(), dig.blockX(), dig.blockY(), dig.blockZ());
@@ -82,7 +82,7 @@ public class SpawnerProtectionA extends Check {
             return;
         } else if (event instanceof BlockInteractPacketData interact) {
             if (probeStartedAt == 0 || probeResolved) return;
-            if (now - probeStartedAt > TimeUnit.SECONDS.toNanos(5)) return;
+            if (now - probeStartedAt > TimeUnit.SECONDS.toNanos(10)) return;
 
             Location interactLocation = new Location(playerData.getWorld(), interact.blockX(), interact.blockY(), interact.blockZ());
 

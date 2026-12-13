@@ -383,6 +383,7 @@ public class PluginRegister {
     private void registerSchedulers() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (PlayerData data : playerDataManager.getAll()) {
+                synchronized (data) {
                 Player player = Bukkit.getPlayer(data.getUuid());
 
                 if (player != null) {
@@ -393,7 +394,9 @@ public class PluginRegister {
 
 
 
+                data.setCurrentTick(Bukkit.getCurrentTick());
                 data.tick();
+                }
             }
         }, 1L, 1L);
 

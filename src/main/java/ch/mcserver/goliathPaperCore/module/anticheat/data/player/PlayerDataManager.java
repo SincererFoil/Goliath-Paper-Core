@@ -6,14 +6,14 @@ import ch.mcserver.goliathPaperCore.module.anticheat.flag.FlagManager;
 import org.bukkit.Bukkit;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 public class PlayerDataManager {
 
-    private final Map<UUID, PlayerData> playerDataMap = new HashMap<>();
+    private final Map<UUID, PlayerData> playerDataMap = new ConcurrentHashMap<>();
     private final FlagManager flagManager;
     private final FakePlayerUtil fakePlayerUtil;
 

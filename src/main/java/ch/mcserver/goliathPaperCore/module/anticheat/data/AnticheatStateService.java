@@ -38,19 +38,27 @@ public class AnticheatStateService {
             List<CheckState> states = repository.loadCheckStates(uuid);
 
             Bukkit.getScheduler().runTask(plugin, () -> {
-                if (playerDataManager.get(uuid) != playerData) {
+                synchronized (playerData) {
+                if (playerDataManager.get(uuid) != playerData || !playerData.isOnline()) {
                     return;
                 }
 
                 playerData.getCheckManager().applyStates(states);
                 playerData.setCheckStateLoaded(true);
+                }
             });
         });
 
     }
 
     public void save(PlayerData playerData) {
-        List<CheckState> states = playerData.getCheckManager().createStates();
+        List<CheckState> states;
+        synchronized (playerData) {
+            if (!playerData.isCheckStateLoaded()) {
+                return;
+            }
+            states = playerData.getCheckManager().createStates();
+        }
         databaseExecutor.execute(() -> {
             repository.saveCheckStates(states);
         });
@@ -60,8 +68,12 @@ public class AnticheatStateService {
     public void saveAll() {
         List<CheckState> states = new ArrayList<>();
 
-        playerDataManager.getAll().stream().filter(PlayerData::isCheckStateLoaded).forEach(playerData -> {
-            states.addAll(playerData.getCheckManager().createStates());
+        playerDataManager.getAll().forEach(playerData -> {
+            synchronized (playerData) {
+                if (playerData.isCheckStateLoaded()) {
+                    states.addAll(playerData.getCheckManager().createStates());
+                }
+            }
         });
 
         if (states.isEmpty()) {
@@ -75,7 +87,12 @@ public class AnticheatStateService {
 
     public void shutdown() {
 
-        saveAll();
+        playerDataManager.getAll().forEach(playerData -> {
+            synchronized (playerData) {
+                save(playerData);
+                playerData.setOnline(false);
+            }
+        });
 
         databaseExecutor.shutdown();
         try {

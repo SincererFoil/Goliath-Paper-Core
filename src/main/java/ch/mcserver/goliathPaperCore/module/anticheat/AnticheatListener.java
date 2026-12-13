@@ -18,8 +18,8 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.*;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -41,7 +41,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
     private final AnticheatStateService stateService;
 
-    private int nextVelocityPingId = Integer.MIN_VALUE;
+    private final java.util.concurrent.atomic.AtomicInteger nextVelocityPingId = new java.util.concurrent.atomic.AtomicInteger(Integer.MIN_VALUE);
 
     private final Plugin plugin;
 
@@ -56,7 +56,9 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
     public void onWorldChange(PlayerChangedWorldEvent event) {
         PlayerData data = playerDataManager.get(event.getPlayer().getUniqueId());
         if (data != null) {
-            data.setWorld(event.getPlayer().getWorld());
+            synchronized (data) {
+                data.setWorld(event.getPlayer().getWorld());
+            }
         }
     }
 
@@ -65,8 +67,13 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
         Player player = event.getPlayer();
 
         PlayerData data = playerDataManager.create(player.getUniqueId(), player.getName());
-        data.setWorld(player.getWorld());
-        stateService.load(data);
+        synchronized (data) {
+            data.setWorld(player.getWorld());
+            data.setEntityId(player.getEntityId());
+            data.setConnection(PacketEvents.getAPI().getPlayerManager().getUser(player));
+            data.setOnline(true);
+            stateService.load(data);
+        }
     }
 
     @EventHandler
@@ -80,9 +87,13 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
             return;
         }
 
-        stateService.save(data);
-
-        playerDataManager.remove(player.getUniqueId());
+        synchronized (data) {
+            data.setOnline(false);
+            if (data.isCheckStateLoaded()) {
+                stateService.save(data);
+            }
+            playerDataManager.remove(player.getUniqueId());
+        }
     }
 
     @PacketHandler
@@ -162,6 +173,19 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
         }
     }
 
+    private void runPacket(com.github.retrooper.packetevents.protocol.player.User user, Runnable action) {
+        PlayerData data = playerDataManager.get(user.getUUID());
+        if (data == null) {
+            return;
+        }
+        synchronized (data) {
+            if (!data.isOnline() || data.getConnection() != user || playerDataManager.get(user.getUUID()) != data) {
+                return;
+            }
+            action.run();
+        }
+    }
+
     private void updatePlayerAction(PacketReceiveEvent event) {
         WrapperPlayClientEntityAction packet = new WrapperPlayClientEntityAction(event);
 
@@ -175,7 +199,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -205,21 +229,13 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 receivedAt
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
                 return;
             }
 
-            Player player = Bukkit.getPlayer(data.playerUuid());
-
-            if (player == null) {
-                return;
-            }
-
-            playerData.setHeldItem(player.getInventory().getItemInMainHand().clone());
-            playerData.setOffHandItem(player.getInventory().getItemInOffHand().clone());
 
             playerData.updateUseItem(data);
 
@@ -249,25 +265,24 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
         int entityId = packet.getEntityId();
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
                 return;
             }
 
-            Player player = Bukkit.getPlayer(data.playerUuid());
-            if (player == null || entityId != player.getEntityId()) {
+            if (entityId != playerData.getEntityId()) {
                 return;
             }
 
             playerData.updateVelocity(data);
 
-            int pingId = nextVelocityPingId++;
+            int pingId = nextVelocityPingId.getAndIncrement();
 
             playerData.registerVelocityPing(pingId);
 
-            PacketEvents.getAPI().getPlayerManager().sendPacket(player, new WrapperPlayServerPing(pingId));
+            event.getUser().sendPacket(new WrapperPlayServerPing(pingId));
 
             if (playerData.isCheckStateLoaded()) {
                 playerData.getCheckManager().handle(data);
@@ -284,7 +299,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
         UUID uuid = event.getUser().getUUID();
         int teleportId = packet.getTeleportId();
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(uuid);
 
             if (playerData == null) {
@@ -312,7 +327,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
         PacketTypeCommon type = event.getPacketType();
         int teleportId = packet.getTeleportId();
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(uuid);
 
             if (playerData == null) {
@@ -356,7 +371,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 receivedAt
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -386,7 +401,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 receivedAt
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -416,7 +431,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 receivedAt
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -448,7 +463,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 receivedAt
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -481,7 +496,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
         );
 
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -504,7 +519,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
         UUID uuid = event.getUser().getUUID();
         int pingId = packet.getId();
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData data = playerDataManager.get(uuid);
 
             if (data == null) {
@@ -528,7 +543,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 
             if (playerData == null) {
@@ -557,7 +572,9 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
             return;
         }
 
-        data.releaseUseItem();
+        synchronized (data) {
+            data.releaseUseItem();
+        }
     }
 
     @EventHandler
@@ -568,7 +585,9 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
             return;
         }
 
-        data.releaseUseItem();
+        synchronized (data) {
+            data.releaseUseItem();
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -587,12 +606,14 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
         long now = System.nanoTime();
 
+        synchronized (data) {
         data.setLastBrokenBlock(position);
         data.setLastBlockBreakTime(now);
         data.getBlockBreakHistory().add(new BlockBreakSample(position, now));
 
         if (data.getBlockBreakHistory().size() > 100) {
             data.getBlockBreakHistory().removeFirst();
+        }
         }
     }
 
@@ -604,18 +625,9 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
         long receivedAt = System.nanoTime();
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
 
-            Player sender = Bukkit.getPlayer(uuid);
             String targetName = "Unknown";
-            if (sender != null) {
-                for (Entity entity : sender.getWorld().getEntities()) {
-                    if (entity.getEntityId() == entityId) {
-                        targetName = entity.getName();
-                        break;
-                    }
-                }
-            }
 
             AttackPacketData data = new AttackPacketData(uuid,
                     type,
@@ -631,6 +643,34 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
             playerData.updateAttack(data);
 
+            int attackCount = playerData.getAttackCount();
+            long worldVersion = playerData.getWorldVersion();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                synchronized (playerData) {
+                    if (!playerData.isOnline() || playerDataManager.get(uuid) != playerData
+                            || playerData.getWorldVersion() != worldVersion) {
+                        return;
+                    }
+                    Player sender = Bukkit.getPlayer(uuid);
+                    if (sender == null) {
+                        return;
+                    }
+                    for (Entity entity : sender.getWorld().getEntities()) {
+                        if (entity.getEntityId() == entityId) {
+                            String name = entity.getName();
+                            if (playerData.getAttackCount() == attackCount) {
+                                playerData.setLastTarget(name);
+                            }
+                            int index = playerData.getAttackHistory().size() - 1 - (playerData.getAttackCount() - attackCount);
+                            if (index >= 0) {
+                                playerData.getAttackHistory().set(index, name);
+                            }
+                            break;
+                        }
+                    }
+                }
+            });
+
             if (playerData.isCheckStateLoaded()) {
                 playerData.getCheckManager().handle(data);
             }
@@ -641,13 +681,14 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
     private void updateMovementData(PacketReceiveEvent event) {
 
+        long receivedAt = System.nanoTime();
         WrapperPlayClientPlayerFlying packet = new WrapperPlayClientPlayerFlying(event);
 
         RotationPacketData rotation = packet.hasRotationChanged() ? new RotationPacketData(
                 event.getUser().getUUID(),
                 event.getPacketType(),
                 packet.getLocation().getYaw(),
-                packet.getLocation().getPitch()) : null;
+                packet.getLocation().getPitch(), receivedAt) : null;
 
 
         MovementPacketData movement = new MovementPacketData(
@@ -657,11 +698,12 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 packet.getLocation().getY(),
                 packet.getLocation().getZ(),
                 packet.isOnGround(),
-                packet.hasPositionChanged()
+                packet.hasPositionChanged(),
+                receivedAt
         );
 
 
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            runPacket(event.getUser(), () -> {
 
                 PlayerData playerData = playerDataManager.get(movement.playerUuid());
 
@@ -693,7 +735,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
 
         UUID uuid = event.getUser().getUUID();
         if (packet.getAction() == DiggingAction.RELEASE_USE_ITEM) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            runPacket(event.getUser(), () -> {
 
                 PlayerData playerData = playerDataManager.get(uuid);
 
@@ -728,7 +770,7 @@ public class AnticheatListener extends PacketListenerAbstract implements Listene
                 receivedAt
         );
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        runPacket(event.getUser(), () -> {
 
             PlayerData playerData = playerDataManager.get(data.playerUuid());
 

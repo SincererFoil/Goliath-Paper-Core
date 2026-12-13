@@ -8,7 +8,6 @@ import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientClickWindow;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -154,6 +153,12 @@ public class PlayerData {
     private int pendingTeleportId;
 
     private World world;
+
+    private long worldVersion;
+
+    public long getWorldVersion() {
+        return worldVersion;
+    }
 
     private int worldId;
 
@@ -401,11 +406,25 @@ public class PlayerData {
 
     private boolean checkStateLoaded;
 
+    private Object connection;
+
+    public Object getConnection() {
+        return connection;
+    }
+
+    public void setConnection(Object connection) {
+        this.connection = connection;
+    }
+
 
     public PlayerData(UUID uuid, String username, FlagManager flagManager, FakePlayerUtil fakePlayerUtil) {
+        this(uuid, username, flagManager, fakePlayerUtil, true);
+    }
+
+    public PlayerData(UUID uuid, String username, FlagManager flagManager, FakePlayerUtil fakePlayerUtil, boolean createChecks) {
         this.username = username;
         this.uuid = uuid;
-        this.checkManager = new CheckManager(this, flagManager, fakePlayerUtil);
+        this.checkManager = createChecks ? new CheckManager(this, flagManager, fakePlayerUtil) : null;
         this.positionInitialized = false;
         this.rotationInitialized = false;
 
@@ -960,6 +979,7 @@ public class PlayerData {
 
     public void setWorld(World world) {
         this.world = world;
+        worldVersion++;
     }
 
     public int getWorldId() {
@@ -2054,8 +2074,8 @@ public class PlayerData {
 
     public void updateRotation(RotationPacketData data) {
         rotationPacketCount++;
-        lastRotationPacket = System.nanoTime();
-        lastRotationTick = Bukkit.getCurrentTick();
+        lastRotationPacket = data.receivedAt();
+        lastRotationTick = currentTick;
 
         lastDeltaYaw = deltaYaw;
         lastDeltaPitch = deltaPitch;
@@ -2091,17 +2111,17 @@ public class PlayerData {
         if (rotating) {
             ticksSinceRotation = 0;
             rotationSamples++;
-            markActivity();
+            lastActionTime = data.receivedAt();
         }
 
     }
 
     public void updateMovement(MovementPacketData data) {
-        long now = System.nanoTime();
+        long now = data.receivedAt();
 
         lastMovementPacket = now;
         movementPacketCount++;
-        lastMovementTick = Bukkit.getCurrentTick();
+        lastMovementTick = currentTick;
 
         deltaX = 0.0;
         deltaY = 0.0;
@@ -2159,18 +2179,18 @@ public class PlayerData {
 
         if (moving) {
             ticksSinceMove = 0;
-            markActivity();
+            lastActionTime = data.receivedAt();
         }
 
     }
 
     public void updateAttack(AttackPacketData data) {
-        lastAttackTick = Bukkit.getCurrentTick();
+        lastAttackTick = currentTick;
         attackCount++;
         lastAttackTime = data.receivedAt();
         ticksSinceAttack = 0;
 
-        markActivity();
+        lastActionTime = data.receivedAt();
 
         lastTarget = data.targetName();
 
@@ -2194,7 +2214,7 @@ public class PlayerData {
                 breaking = true;
                 digStartTime = data.receivedAt();
                 digTicks = 0;
-                lastDigTick = Bukkit.getCurrentTick();
+                lastDigTick = currentTick;
                 lastActionTime = data.receivedAt();
                 diggingBlockPosition = new Vector3i(data.blockX(), data.blockY(), data.blockZ());
                 break;
@@ -2202,7 +2222,7 @@ public class PlayerData {
                 digging = false;
                 diggingBlock = false;
                 breaking = false;
-                lastDigTick = Bukkit.getCurrentTick();
+                lastDigTick = currentTick;
                 lastActionTime = data.receivedAt();
                 break;
         }
@@ -2217,7 +2237,7 @@ public class PlayerData {
 
         lastHeldItemChangePacket = data.receivedAt();
 
-        markActivity();
+        lastActionTime = data.receivedAt();
 
         hotbarSlotChanges.add(data.slot());
         if (hotbarSlotChanges.size() > 300) {
@@ -2245,11 +2265,11 @@ public class PlayerData {
 
         clickingInventory = true;
 
-        markActivity();
+        lastActionTime = data.receivedAt();
 
         lastWindowClickPacket = data.receivedAt();
 
-        lastInventoryTick = Bukkit.getCurrentTick();
+        lastInventoryTick = currentTick;
 
         inventoryClickHistory.add(data.receivedAt());
         if (inventoryClickHistory.size() > 1000) {
