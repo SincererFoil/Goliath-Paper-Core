@@ -1,7 +1,7 @@
 plugins {
     id("java-library")
-    id("xyz.jpenilla.run-paper") version "3.0.2"
-    id("com.gradleup.shadow") version "8.3.5"
+    id("xyz.jpenilla.run-paper") version "3.1.0"
+    id("com.gradleup.shadow") version "9.2.0"
 }
 
 repositories {
@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 
     compileOnly("me.clip:placeholderapi:2.11.7")
 
@@ -29,7 +29,7 @@ dependencies {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 tasks {
@@ -60,12 +60,12 @@ tasks {
         commandLine(
             "scp",
             "${layout.buildDirectory.get()}/libs/goliath-paper-core-1.0.jar",
-            "server@mcserver.ch:/data/download/goliath-paper-core-1.0.jar"
+            "server@100.110.64.59:/data/download/goliath-paper-core-1.0.jar"
         )
     }
 
     runServer {
-        minecraftVersion("1.21.11")
+        minecraftVersion("26.3")
         jvmArgs("-Xms2G", "-Xmx2G")
     }
 }

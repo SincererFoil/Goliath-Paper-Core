@@ -3,7 +3,7 @@ version: '${version}'
 author: SincererFoil
 
 main: ch.mcserver.goliathPaperCore.GoliathPaperCore
-api-version: '1.21.11'
+api-version: '26.3'
 load: POSTWORLD
 
 commands:
